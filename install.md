@@ -2,6 +2,8 @@
 
 이 앱은 외부 npm 패키지가 없어서 `npm install`이 필요 없습니다. 아래 도구들과 소스 코드만 있으면 됩니다.
 
+Node.js, `yt-dlp`, `ffmpeg`를 직접 설치하고 싶지 않다면 [6. Docker로 설치하기](#6-docker로-설치하기)를 보세요.
+
 ## 1. 필요한 것
 
 | 항목 | 용도 | 비고 |
@@ -89,9 +91,81 @@ NO_OPEN=1 ./launch.command         # 브라우저 자동 열기 끄기
 | 포트 3333이 이미 사용 중 | 이미 이 앱이 떠 있으면 `launch.command`가 브라우저만 엽니다. 다른 앱이 쓰는 중이면 `PORT=8080 ./launch.command` |
 | 다른 기기에서 접속 불가 | 같은 Wi-Fi인지(게스트 네트워크 불가), `HOST=127.0.0.1`이 아닌지, 방화벽 허용 여부 확인. 접속 주소는 서버 시작 시 터미널에 출력되는 `같은 네트워크에서:` 주소 |
 
-## 6. 주의
+## 6. Docker로 설치하기
 
-- 로그인이 없으므로 기본 설정(`HOST=0.0.0.0`)에서는 같은 네트워크의 누구나 변환을 실행할 수 있습니다. 카페·사무실 같은 공용 네트워크에서는 `HOST=127.0.0.1`로 실행하세요.
+1~3번 대신 쓸 수 있는 방법입니다. Node.js, `yt-dlp`, `ffmpeg`가 모두 이미지 안에 들어가므로 Docker와 소스 코드만 있으면 됩니다.
+
+### 6-1. Docker Desktop 설치
+
+[Docker Desktop](https://www.docker.com/products/docker-desktop/)을 내려받거나 Homebrew로 설치합니다.
+
+```sh
+brew install --cask docker-desktop
+```
+
+설치 후 Docker Desktop을 한 번 실행해 두고 확인합니다.
+
+```sh
+docker version
+```
+
+### 6-2. 이미지 빌드와 실행
+
+```sh
+git clone https://github.com/mindul/YouTube2mp3.git
+cd YouTube2mp3
+docker build -t youtube2mp3 .
+docker run -d --name youtube2mp3 --restart unless-stopped -p 127.0.0.1:3333:3333 youtube2mp3
+```
+
+브라우저에서 http://127.0.0.1:3333 을 엽니다. 이후에는 Docker Desktop이 켜지면 컨테이너도 자동으로 실행됩니다(`docker stop`으로 직접 끈 경우는 제외).
+
+`-p` 값으로 포트와 접속 범위를 바꿀 수 있습니다.
+
+| 옵션 | 의미 |
+|---|---|
+| `-p 127.0.0.1:3333:3333` | 이 맥북에서만 접속 (권장) |
+| `-p 127.0.0.1:8080:3333` | 다른 포트 사용. http://127.0.0.1:8080 으로 접속 |
+| `-p 3333:3333` | 같은 네트워크의 다른 기기에서도 접속. 주소는 `http://<맥북 IP>:3333` (Wi-Fi IP는 보통 `ipconfig getifaddr en0`으로 확인) |
+
+컨테이너 로그에 나오는 `같은 네트워크에서:` 주소는 컨테이너 내부 주소라서 다른 기기에서 접속할 때 쓸 수 없습니다.
+
+### 6-3. 관리
+
+| 할 일 | 명령 |
+|---|---|
+| 로그 보기 | `docker logs youtube2mp3` |
+| 끄기 | `docker stop youtube2mp3` |
+| 다시 켜기 | `docker start youtube2mp3` |
+| 컨테이너 삭제 | `docker rm -f youtube2mp3` |
+
+소스를 새로 받았을 때는 다시 빌드하고 컨테이너를 새로 만듭니다.
+
+```sh
+git pull
+docker build -t youtube2mp3 .
+docker rm -f youtube2mp3
+docker run -d --name youtube2mp3 --restart unless-stopped -p 127.0.0.1:3333:3333 youtube2mp3
+```
+
+### 6-4. 문제 해결
+
+| 증상 | 해결 |
+|---|---|
+| `Cannot connect to the Docker daemon` | Docker Desktop을 실행한 뒤 다시 시도 |
+| `port is already allocated` / `address already in use` | `launch.command`로 띄운 서버나 다른 앱이 포트를 쓰는 중. 그쪽을 끄거나, `docker rm -f youtube2mp3` 후 다른 포트로 다시 실행 |
+| `The container name "/youtube2mp3" is already in use` | `docker start youtube2mp3`로 기존 컨테이너를 켜거나, `docker rm -f youtube2mp3` 후 다시 실행 |
+| `HTTP Error 403: Forbidden` | 아래 명령으로 컨테이너 안의 `yt-dlp`를 업데이트 |
+
+```sh
+docker exec -u 0 youtube2mp3 /opt/yt-dlp/bin/pip install --no-cache-dir -U "yt-dlp[default]"
+```
+
+이 업데이트는 컨테이너를 삭제하면 사라집니다. 계속 유지하려면 `Dockerfile`의 `YTDLP_VERSION`을 새 버전으로 바꾸고 다시 빌드하세요.
+
+## 7. 주의
+
+- 로그인이 없으므로 기본 설정(`HOST=0.0.0.0`)이나 Docker의 `-p 3333:3333`에서는 같은 네트워크의 누구나 변환을 실행할 수 있습니다. 카페·사무실 같은 공용 네트워크에서는 `HOST=127.0.0.1`(Docker는 `-p 127.0.0.1:3333:3333`)로 실행하세요.
 - 저작권이 있는 콘텐츠는 권리자가 허락한 범위에서 개인적으로만 이용하세요.
 
 ## 요약 (복사해서 쓰기)
@@ -101,4 +175,13 @@ brew install node yt-dlp ffmpeg
 git clone https://github.com/mindul/YouTube2mp3.git
 cd YouTube2mp3
 ./launch.command
+```
+
+Docker를 쓰는 경우 (Docker Desktop이 켜져 있어야 함):
+
+```sh
+git clone https://github.com/mindul/YouTube2mp3.git
+cd YouTube2mp3
+docker build -t youtube2mp3 .
+docker run -d --name youtube2mp3 --restart unless-stopped -p 127.0.0.1:3333:3333 youtube2mp3
 ```

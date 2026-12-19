@@ -26,7 +26,7 @@ brew install node yt-dlp ffmpeg
 
 다른 운영체제에서는 각 도구의 설치 안내를 따르고, `yt-dlp`와 `ffmpeg`가 `PATH`에서 실행되는지 확인하세요.
 
-새 맥북에 처음부터 설치하는 방법은 [install.md](install.md)를 참고하세요.
+새 맥북에 처음부터 설치하는 방법(Docker 포함)은 [install.md](install.md)를 참고하세요. 저장소를 받은 뒤 `install.html`을 브라우저로 열면 같은 내용을 복사 버튼이 있는 화면으로 볼 수 있습니다.
 
 ## 실행
 
@@ -109,7 +109,9 @@ command -v yt-dlp ffmpeg
 | 파일 | 설명 |
 |---|---|
 | `launch.command` | 서버 실행 스크립트(macOS에서 더블클릭) |
-| `install.md` | 다른 맥북에 설치하고 실행하는 방법 |
+| `install.md` | 다른 맥북에 설치하고 실행하는 방법(직접 설치, Docker) |
+| `install.html` | 설치 안내를 브라우저에서 보는 화면 |
+| `Dockerfile` | Docker 이미지 빌드 설정 |
 | `server.js` | HTTP 서버와 변환 처리 |
 | `index.html` | 화면(HTML, CSS, JS가 한 파일) |
 | `PRODUCT.md` | 제품 정보 기록 |

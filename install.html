@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube → MP3 맥북 설치 안내</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --field: light-dark(#2433e8, #1a24b8);
+    --ground: light-dark(#f3f4fb, #0b0d24);
+    --ink: light-dark(#0e1030, #f2f3ff);
+    --muted: light-dark(#4a4d6e, #a9add6);
+    --rule: light-dark(#d5d8ee, #262a5a);
+    --panel: light-dark(#ffffff, #12153a);
+    --strip: light-dark(#0e1030, #070920);
+    --step: light-dark(#2433e8, #c8f73a);
+    --focus: light-dark(#2433e8, #c8f73a);
+    --pad: clamp(1.25rem, 5vw, 4.5rem);
+    --font: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.0625rem/1.7 var(--font); word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+  ::selection { background: #c8f73a; color: #0e1030; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+  a { color: inherit; font-weight: 700; text-underline-offset: 0.2em; }
+  .wrap { max-width: 64rem; margin: 0 auto; }
+  [hidden] { display: none !important; }
+
+  header { padding: clamp(2.5rem, 7vw, 5rem) var(--pad); background: var(--field); color: #fff; --focus: #c8f73a; }
+  h1 { margin: 0; font-size: clamp(2.25rem, 6vw, 4.25rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.035em; text-wrap: balance; }
+  .lede { margin: 1.25rem 0 0; max-width: 38rem; font-size: 1.1875rem; color: rgb(255 255 255 / 0.9); }
+  fieldset { margin: 2.25rem 0 0; padding: 0; border: 0; }
+  legend { padding: 0; margin-bottom: 0.75rem; font-weight: 800; }
+  .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; padding: 0.5rem; border-radius: 1.25rem; background: var(--panel); color: var(--ink); }
+  .choices label { position: relative; padding: 0.9rem 1.1rem; border-radius: 0.9rem; cursor: pointer; line-height: 1.45; }
+  .choices label:hover { background: var(--ground); }
+  .choices input { position: absolute; opacity: 0; }
+  .choices label:has(:checked) { background: light-dark(#0e1030, #f2f3ff); color: light-dark(#fff, #0e1030); }
+  .choices label:has(:focus-visible) { outline: 3px solid #c8f73a; outline-offset: 2px; }
+  .choices b { display: block; font-weight: 800; }
+  .choices small { font-size: 0.875rem; }
+  .help { margin: 1rem 0 0; font-size: 0.9375rem; color: rgb(255 255 255 / 0.9); }
+
+  main { padding: clamp(2.5rem, 6vw, 5rem) var(--pad); }
+  .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .steps > li { counter-increment: step; display: grid; grid-template-columns: 6rem minmax(0, 1fr); padding: 2rem 0 2.75rem; border-top: 2px solid var(--ink); }
+  .steps > li::before { content: counter(step); font-size: 3.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: var(--step); }
+  h2 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; }
+  h3 { margin: 0 0 0.5rem; font-size: 1.5rem; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; }
+  p { margin: 0.5rem 0; max-width: 42rem; }
+  .muted { color: var(--muted); font-size: 0.9688rem; }
+  .file { font-weight: 800; overflow-wrap: anywhere; }
+
+  .cmd { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; padding: 0.85rem 0.85rem 0.85rem 1.2rem; border-radius: 0.9rem; background: var(--strip); color: #fff; --focus: #c8f73a; }
+  .cmd code { flex: 1; min-width: 0; font: 0.9375rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cmd button { flex: none; min-width: 4.75rem; min-height: 2.75rem; font: inherit; font-size: 0.875rem; font-weight: 700; color: #fff; background: transparent; border: 1px solid rgb(255 255 255 / 0.35); border-radius: 0.6rem; cursor: pointer; }
+  .cmd button:hover { background: rgb(255 255 255 / 0.12); }
+
+  .more { margin-top: 2rem; }
+  p code, dt code, dd > code { font: 0.92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+  dt code { font-weight: 700; }
+  dd .cmd:first-child { margin-top: 0; }
+  dl { margin: 1.5rem 0 0; }
+  .row { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0.5rem 2rem; padding: 1.5rem 0; border-top: 1px solid var(--rule); }
+  .row:first-child { border-top: 2px solid var(--ink); }
+  dt { font-weight: 800; }
+  dd { margin: 0; }
+  dd p:first-child { margin-top: 0; }
+  footer { padding: 2rem var(--pad) 2.5rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.875rem; }
+
+  @media (max-width: 44rem) {
+    .choices, .row, .steps > li { grid-template-columns: minmax(0, 1fr); }
+    .steps > li { gap: 1rem; }
+    .cmd { flex-direction: column; align-items: stretch; padding: 1rem; }
+  }
+  @media print { .cmd button { display: none; } .cmd { border: 1px solid #999; background: #fff; color: #000; } .steps > li, .row { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>맥북에 설치하고 실행하기</h1>
+    <p class="lede">YouTube → MP3를 다른 맥북에 설치하는 방법입니다. 둘 중 편한 방법 하나만 따르면 됩니다.</p>
+    <fieldset>
+      <legend>설치 방법을 고르세요</legend>
+      <div class="choices">
+        <label><input type="radio" name="method" value="native" checked><b>직접 설치</b><small>Homebrew로 Node.js, yt-dlp, ffmpeg를 설치</small></label>
+        <label><input type="radio" name="method" value="docker"><b>Docker로 설치</b><small>Docker Desktop만 설치하고 나머지는 이미지에 포함</small></label>
+      </div>
+    </fieldset>
+    <noscript><p class="help">선택 기능이 꺼져 있어 두 방법이 모두 표시됩니다. 하나만 따르세요.</p></noscript>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div data-method="native">
+    <h2>직접 설치</h2>
+    <p class="muted" style="margin-bottom: 1.5rem">macOS에서 터미널로 설치합니다.</p>
+    <ol class="steps">
+      <li><div>
+        <h3>Homebrew 설치하기</h3>
+        <p>‘터미널’ 앱을 엽니다. Command + Space를 누르고 ‘터미널’을 검색하면 됩니다.</p>
+        <p>이미 Homebrew가 있으면 이 단계는 건너뜁니다.</p>
+        <div class="cmd"><code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code></div>
+        <p class="muted">Apple Silicon 맥북은 설치 후 안내되는 <code>eval "$(/opt/homebrew/bin/brew shellenv)"</code> 줄을 <code>~/.zprofile</code>에 추가하고 터미널을 새로 여세요.</p>
+      </div></li>
+      <li><div>
+        <h3>필요한 도구 설치하기</h3>
+        <p>Node.js는 서버 실행, yt-dlp는 오디오 추출, ffmpeg는 mp3 변환에 씁니다.</p>
+        <div class="cmd"><code>brew install node yt-dlp ffmpeg</code></div>
+        <p>아래 명령에 버전이 나오면 설치된 것입니다.</p>
+        <div class="cmd"><code>node -v
+yt-dlp --version
+ffmpeg -version | head -1</code></div>
+      </div></li>
+      <li><div>
+        <h3>소스 받기</h3>
+        <div class="cmd"><code>git clone https://github.com/mindul/YouTube2mp3.git
+cd YouTube2mp3</code></div>
+        <p class="muted">Git을 쓰지 않으면 <a href="https://github.com/mindul/YouTube2mp3" target="_blank" rel="noopener">GitHub 저장소</a>에서 <b>Code → Download ZIP</b>으로 받아 압축을 풀고, 터미널에서 그 폴더로 이동하세요.</p>
+        <p class="muted">ZIP으로 받았다면 실행 권한이 빠질 수 있으니 아래 명령도 실행하세요.</p>
+        <div class="cmd"><code>chmod +x launch.command</code></div>
+      </div></li>
+      <li><div>
+        <h3>실행하기</h3>
+        <p>Finder에서 <code>launch.command</code>를 더블클릭하거나 터미널에서 실행합니다.</p>
+        <div class="cmd"><code>./launch.command</code></div>
+        <p>브라우저에서 <a href="http://127.0.0.1:3333" target="_blank" rel="noopener">http://127.0.0.1:3333</a>이 자동으로 열립니다. 종료는 터미널에서 Control + C입니다.</p>
+      </div></li>
+    </ol>
+    <section class="more">
+      <h2>실행 옵션</h2>
+      <dl>
+        <div class="row"><dt>다른 포트로 실행</dt><dd>
+          <div class="cmd"><code>PORT=8080 ./launch.command</code></div></dd></div>
+        <div class="row"><dt>이 맥북에서만 접속 허용</dt><dd>
+          <div class="cmd"><code>HOST=127.0.0.1 ./launch.command</code></div></dd></div>
+        <div class="row"><dt>브라우저 자동 열기 끄기</dt><dd>
+          <div class="cmd"><code>NO_OPEN=1 ./launch.command</code></div></dd></div>
+      </dl>
+    </section>
+    <section class="more">
+      <h2>문제가 생겼을 때</h2>
+      <dl>
+        <div class="row"><dt>‘확인되지 않은 개발자’ 또는 ‘열 수 없음’ 경고</dt><dd>
+          <p>ZIP이나 AirDrop으로 받으면 나올 수 있습니다. Finder에서 <code>launch.command</code>를 <b>우클릭 → 열기 → 열기</b>로 한 번 실행하거나, 아래 명령을 쓰세요.</p>
+          <div class="cmd"><code>xattr -d com.apple.quarantine launch.command</code></div></dd></div>
+        <div class="row"><dt>‘node의 수신 연결을 허용하시겠습니까?’</dt><dd>
+          <p>같은 네트워크의 다른 기기에서 접속하려면 <b>허용</b>하세요. 이 맥북에서만 쓸 거라면 <code>HOST=127.0.0.1</code>로 실행하고 거부해도 됩니다.</p></dd></div>
+        <div class="row"><dt>다음 도구를 찾을 수 없습니다</dt><dd>
+          <p>표시된 도구를 <code>brew install</code>로 설치하세요.</p></dd></div>
+        <div class="row"><dt><code>spawn yt-dlp ENOENT</code></dt><dd>
+          <p>아래 명령으로 경로가 나오는지 확인하고, 나오지 않으면 다시 설치하세요.</p>
+          <div class="cmd"><code>command -v yt-dlp ffmpeg</code></div></dd></div>
+        <div class="row"><dt><code>HTTP Error 403: Forbidden</code></dt><dd>
+          <p>yt-dlp가 오래된 경우가 많습니다. 업데이트한 뒤 다시 변환하세요.</p>
+          <div class="cmd"><code>brew upgrade yt-dlp</code></div></dd></div>
+        <div class="row"><dt>포트 3333을 이미 쓰고 있을 때</dt><dd>
+          <p>이 앱이 이미 떠 있으면 브라우저만 열립니다. 다른 앱이 쓰는 중이면 포트를 바꾸세요.</p>
+          <div class="cmd"><code>PORT=8080 ./launch.command</code></div></dd></div>
+        <div class="row"><dt>다른 기기에서 접속이 안 될 때</dt><dd>
+          <p>같은 Wi-Fi인지(게스트 네트워크 불가), <code>HOST=127.0.0.1</code>로 실행하지 않았는지, 방화벽에서 허용했는지 확인하세요. 주소는 터미널에 나오는 ‘같은 네트워크에서:’ 주소를 씁니다.</p></dd></div>
+      </dl>
+    </section>
+    </div>
+    <div data-method="docker">
+    <h2>Docker로 설치</h2>
+    <p class="muted" style="margin-bottom: 1.5rem">Node.js, yt-dlp, ffmpeg를 따로 설치하지 않아도 됩니다.</p>
+    <ol class="steps">
+      <li><div>
+        <h3>Docker Desktop 설치하기</h3>
+        <p><a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener">Docker Desktop 내려받기</a>에서 설치하거나, Homebrew가 있으면 아래 명령을 씁니다.</p>
+        <div class="cmd"><code>brew install --cask docker-desktop</code></div>
+        <p>설치한 뒤 Docker Desktop을 실행하고, 준비가 끝나면 확인합니다.</p>
+        <div class="cmd"><code>docker version</code></div>
+      </div></li>
+      <li><div>
+        <h3>소스 받기</h3>
+        <div class="cmd"><code>git clone https://github.com/mindul/YouTube2mp3.git
+cd YouTube2mp3</code></div>
+        <p class="muted">Git을 쓰지 않으면 <a href="https://github.com/mindul/YouTube2mp3" target="_blank" rel="noopener">GitHub 저장소</a>에서 <b>Code → Download ZIP</b>으로 받아 압축을 풀고, 터미널에서 그 폴더로 이동하세요.</p>
+      </div></li>
+      <li><div>
+        <h3>이미지 빌드하기</h3>
+        <div class="cmd"><code>docker build -t youtube2mp3 .</code></div>
+        <p class="muted">명령 끝의 점(.)까지 입력해야 합니다.</p>
+      </div></li>
+      <li><div>
+        <h3>실행하기</h3>
+        <div class="cmd"><code>docker run -d --name youtube2mp3 --restart unless-stopped -p 127.0.0.1:3333:3333 youtube2mp3</code></div>
+        <p>브라우저에서 <a href="http://127.0.0.1:3333" target="_blank" rel="noopener">http://127.0.0.1:3333</a>을 엽니다.</p>
+        <p class="muted">이후에는 Docker Desktop이 켜지면 자동으로 실행됩니다. 직접 끈 경우는 제외합니다.</p>
+      </div></li>
+    </ol>
+    <section class="more">
+      <h2>포트와 접속 범위 바꾸기</h2>
+      <dl>
+        <div class="row"><dt>먼저 할 일</dt><dd>
+          <p>이미 실행한 적이 있으면 기존 컨테이너를 삭제한 뒤 아래 명령 중 하나를 실행하세요.</p>
+          <div class="cmd"><code>docker rm -f youtube2mp3</code></div></dd></div>
+        <div class="row"><dt>다른 포트로 실행</dt><dd>
+          <div class="cmd"><code>docker run -d --name youtube2mp3 --restart unless-stopped -p 127.0.0.1:8080:3333 youtube2mp3</code></div>
+          <p class="muted"><a href="http://127.0.0.1:8080" target="_blank" rel="noopener">http://127.0.0.1:8080</a>으로 접속합니다.</p></dd></div>
+        <div class="row"><dt>같은 네트워크의 다른 기기에서도 접속</dt><dd>
+          <div class="cmd"><code>docker run -d --name youtube2mp3 --restart unless-stopped -p 3333:3333 youtube2mp3</code></div>
+          <p>주소는 <code>http://&lt;맥북 IP&gt;:3333</code>입니다. Wi-Fi IP는 보통 아래 명령으로 확인합니다. 컨테이너 로그에 나오는 ‘같은 네트워크에서:’ 주소는 내부 주소라 쓸 수 없습니다.</p>
+          <div class="cmd"><code>ipconfig getifaddr en0</code></div></dd></div>
+      </dl>
+    </section>
+    <section class="more">
+      <h2>관리</h2>
+      <dl>
+        <div class="row"><dt>로그 보기</dt><dd>
+          <div class="cmd"><code>docker logs youtube2mp3</code></div></dd></div>
+        <div class="row"><dt>끄기</dt><dd>
+          <div class="cmd"><code>docker stop youtube2mp3</code></div></dd></div>
+        <div class="row"><dt>다시 켜기</dt><dd>
+          <div class="cmd"><code>docker start youtube2mp3</code></div></dd></div>
+        <div class="row"><dt>컨테이너 삭제</dt><dd>
+          <div class="cmd"><code>docker rm -f youtube2mp3</code></div></dd></div>
+        <div class="row"><dt>새 소스로 업데이트</dt><dd>
+          <div class="cmd"><code>git pull
+docker build -t youtube2mp3 .
+docker rm -f youtube2mp3
+docker run -d --name youtube2mp3 --restart unless-stopped -p 127.0.0.1:3333:3333 youtube2mp3</code></div></dd></div>
+      </dl>
+    </section>
+    <section class="more">
+      <h2>문제가 생겼을 때</h2>
+      <dl>
+        <div class="row"><dt><code>Cannot connect to the Docker daemon</code></dt><dd>
+          <p>Docker Desktop을 실행하고, 준비가 끝난 뒤 다시 시도하세요.</p></dd></div>
+        <div class="row"><dt><code>port is already allocated</code> 또는 <code>address already in use</code></dt><dd>
+          <p><code>launch.command</code>로 띄운 서버나 다른 앱이 포트를 쓰는 중입니다. 그쪽을 끄거나 위의 ‘다른 포트로 실행’을 따르세요.</p></dd></div>
+        <div class="row"><dt>컨테이너 이름이 이미 사용 중일 때</dt><dd>
+          <p>이미 만든 컨테이너가 있습니다. 아래 명령으로 켜세요.</p>
+          <div class="cmd"><code>docker start youtube2mp3</code></div></dd></div>
+        <div class="row"><dt><code>HTTP Error 403: Forbidden</code></dt><dd>
+          <p>컨테이너 안의 yt-dlp를 업데이트한 뒤 다시 변환하세요.</p>
+          <div class="cmd"><code>docker exec -u 0 youtube2mp3 /opt/yt-dlp/bin/pip install --no-cache-dir -U "yt-dlp[default]"</code></div>
+          <p class="muted">컨테이너를 삭제하면 이 업데이트도 사라집니다. 계속 유지하려면 <code>Dockerfile</code>의 <code>YTDLP_VERSION</code>을 새 버전으로 바꾸고 다시 빌드하세요.</p></dd></div>
+      </dl>
+    </section>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap">로그인이 없는 앱입니다. 다른 기기의 접속을 허용하면 같은 네트워크의 누구나 변환을 실행할 수 있으니, 공용 네트워크에서는 이 맥북에서만 접속되도록 실행하세요. 직접 설치의 기본 설정은 다른 기기의 접속을 허용합니다. 저작권이 있는 콘텐츠는 권리자가 허락한 범위에서 개인적으로만 이용하세요.</div></footer>
+
+<script>
+const radios = document.querySelectorAll('[name="method"]');
+function update() {
+  const method = document.querySelector('[name="method"]:checked').value;
+  document.querySelectorAll('[data-method]').forEach((el) => { el.hidden = el.dataset.method !== method; });
+}
+radios.forEach((el) => el.addEventListener('change', update));
+if (location.hash === '#docker') radios[1].checked = true; // install.html#docker 로 바로 열기
+update();
+
+async function copy(code) {
+  try { await navigator.clipboard.writeText(code.textContent); return true; } catch {}
+  getSelection().selectAllChildren(code); // 클립보드 API가 막힌 브라우저용
+  return document.execCommand('copy');
+}
+document.querySelectorAll('.cmd').forEach((box) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = '복사';
+  button.setAttribute('aria-live', 'polite');
+  button.addEventListener('click', async () => {
+    button.textContent = (await copy(box.querySelector('code'))) ? '복사됨' : '직접 복사';
+    setTimeout(() => { button.textContent = '복사'; }, 1800);
+  });
+  box.append(button);
+});
+</script>
+</body>
+</html>
